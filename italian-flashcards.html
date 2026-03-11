@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Italiano — Flashcards</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #f5f0e8;
+    --warm-white: #faf7f2;
+    --ink: #1a1510;
+    --muted: #7a6f5e;
+    --accent: #c4420a;
+    --accent-light: #e8d5cc;
+    --gold: #b8860b;
+    --card-bg: #fff9f2;
+    --border: #d4c9b8;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--cream);
+    color: var(--ink);
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    min-height: 100vh;
+    background-image: 
+      radial-gradient(ellipse at 20% 50%, rgba(196,66,10,0.04) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 20%, rgba(184,134,11,0.05) 0%, transparent 50%);
+  }
+
+  header {
+    padding: 2.5rem 3rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: baseline; gap: 1.5rem; flex-wrap: wrap;
+  }
+
+  .logo { font-size: 2rem; font-weight: 300; letter-spacing: 0.08em; color: var(--ink); }
+  .logo em { color: var(--accent); font-style: italic; font-weight: 400; }
+
+  .subtitle {
+    font-family: 'DM Mono', monospace; font-size: 0.7rem; font-weight: 300;
+    color: var(--muted); letter-spacing: 0.15em; text-transform: uppercase;
+  }
+
+  .header-stats { margin-left: auto; display: flex; gap: 2rem; align-items: center; }
+  .stat { text-align: right; }
+  .stat-num { font-size: 1.5rem; font-weight: 300; color: var(--accent); display: block; }
+  .stat-label { font-family: 'DM Mono', monospace; font-size: 0.6rem; color: var(--muted); letter-spacing: 0.12em; text-transform: uppercase; }
+
+  .main { display: grid; grid-template-columns: 340px 1fr; gap: 0; min-height: calc(100vh - 100px); }
+
+  .sidebar {
+    border-right: 1px solid var(--border); padding: 2rem;
+    display: flex; flex-direction: column; gap: 1.5rem;
+    background: rgba(255,249,242,0.5);
+    overflow-y: auto; max-height: calc(100vh - 100px);
+  }
+
+  .section-label {
+    font-family: 'DM Mono', monospace; font-size: 0.6rem;
+    letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.75rem;
+  }
+
+  .add-form { display: flex; flex-direction: column; gap: 0.75rem; }
+  .field-group { display: flex; flex-direction: column; gap: 0.3rem; }
+  .field-group label { font-family: 'DM Mono', monospace; font-size: 0.6rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); }
+
+  input, select, textarea {
+    border: 1px solid var(--border); background: var(--warm-white); color: var(--ink);
+    padding: 0.6rem 0.8rem; font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 1rem; border-radius: 2px; outline: none; transition: border-color 0.2s; width: 100%;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+  textarea { resize: vertical; min-height: 50px; font-size: 0.9rem; }
+  select { font-size: 0.85rem; font-family: 'DM Mono', monospace; letter-spacing: 0.05em; }
+
+  .btn {
+    font-family: 'DM Mono', monospace; font-size: 0.65rem; letter-spacing: 0.15em;
+    text-transform: uppercase; padding: 0.65rem 1.2rem; border: none; cursor: pointer; border-radius: 2px; transition: all 0.2s;
+  }
+  .btn-primary { background: var(--accent); color: white; }
+  .btn-primary:hover { background: #a83508; }
+  .btn-ai { background: var(--ink); color: var(--cream); display: flex; align-items: center; gap: 0.5rem; justify-content: center; }
+  .btn-ai:hover { background: #2d2620; }
+  .btn-ai:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+  .verb-section { border: 1px solid var(--border); border-radius: 3px; padding: 1rem; background: var(--warm-white); }
+
+  .verb-section-title {
+    font-family: 'DM Mono', monospace; font-size: 0.6rem; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.4rem;
+  }
+
+  .ai-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); display: inline-block; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  .tense-checkboxes { display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 0.75rem; }
+  .tense-check { display: flex; align-items: center; gap: 0.5rem; cursor: pointer; }
+  .tense-check input[type="checkbox"] { width: 14px; height: 14px; border: 1px solid var(--border); cursor: pointer; accent-color: var(--accent); padding: 0; flex-shrink: 0; }
+  .tense-check span { font-family: 'DM Mono', monospace; font-size: 0.6rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+
+  .ai-status {
+    font-family: 'DM Mono', monospace; font-size: 0.62rem; letter-spacing: 0.08em;
+    padding: 0.5rem 0.75rem; border-radius: 2px; margin-top: 0.5rem; display: none;
+  }
+  .ai-status.loading { display: block; color: var(--muted); background: rgba(122,111,94,0.08); }
+  .ai-status.success { display: block; color: var(--gold); background: rgba(184,134,11,0.08); }
+  .ai-status.error { display: block; color: var(--accent); background: rgba(196,66,10,0.08); }
+
+  .spinner { display: inline-block; width: 8px; height: 8px; border: 1px solid var(--muted); border-top-color: transparent; border-radius: 50%; animation: spin 0.6s linear infinite; margin-right: 0.4rem; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .preview-list { display: flex; flex-direction: column; gap: 0.4rem; max-height: 200px; overflow-y: auto; margin-top: 0.5rem; }
+  .preview-item { display: flex; align-items: center; justify-content: space-between; padding: 0.4rem 0.6rem; border: 1px solid var(--border); border-radius: 2px; background: var(--cream); font-size: 0.85rem; }
+  .preview-it { font-style: italic; color: var(--ink); }
+  .preview-en { font-size: 0.75rem; color: var(--muted); }
+  .preview-cat { font-family: 'DM Mono', monospace; font-size: 0.5rem; color: var(--accent); letter-spacing: 0.1em; text-transform: uppercase; }
+  .preview-remove { background: none; border: none; cursor: pointer; color: var(--border); font-size: 0.7rem; padding: 0.1rem 0.3rem; transition: color 0.15s; }
+  .preview-remove:hover { color: var(--accent); }
+
+  .divider { height: 1px; background: var(--border); }
+
+  .filter-tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .filter-tab {
+    font-family: 'DM Mono', monospace; font-size: 0.6rem; letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 0.3rem 0.7rem; border: 1px solid var(--border); background: transparent; color: var(--muted);
+    cursor: pointer; border-radius: 2px; transition: all 0.15s;
+  }
+  .filter-tab.active, .filter-tab:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+
+  .study-area { padding: 2.5rem 3rem; display: flex; flex-direction: column; gap: 2rem; }
+  .study-controls { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+
+  .mode-switcher { display: flex; border: 1px solid var(--border); border-radius: 2px; overflow: hidden; }
+  .mode-btn {
+    font-family: 'DM Mono', monospace; font-size: 0.6rem; letter-spacing: 0.12em; text-transform: uppercase;
+    padding: 0.5rem 1rem; border: none; background: transparent; color: var(--muted);
+    cursor: pointer; transition: all 0.15s; border-right: 1px solid var(--border);
+  }
+  .mode-btn:last-child { border-right: none; }
+  .mode-btn.active { background: var(--ink); color: var(--cream); }
+
+  .flashcard-container { perspective: 1200px; max-width: 560px; margin: 0 auto; width: 100%; }
+
+  .flashcard {
+    width: 100%; height: 300px; position: relative;
+    transform-style: preserve-3d; transition: transform 0.55s cubic-bezier(0.4,0,0.2,1); cursor: pointer;
+  }
+  .flashcard.flipped { transform: rotateY(180deg); }
+
+  .card-face {
+    position: absolute; inset: 0; backface-visibility: hidden;
+    border: 1px solid var(--border); border-radius: 4px; background: var(--card-bg);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 2rem; text-align: center;
+    box-shadow: 0 4px 24px rgba(26,21,16,0.07), 0 1px 4px rgba(26,21,16,0.05);
+  }
+  .card-back { transform: rotateY(180deg); background: linear-gradient(135deg, var(--card-bg) 0%, var(--accent-light) 100%); }
+
+  .card-category { font-family: 'DM Mono', monospace; font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); position: absolute; top: 1.2rem; left: 1.5rem; }
+  .card-verb-root { font-family: 'DM Mono', monospace; font-size: 0.55rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--border); position: absolute; top: 1.2rem; right: 1.5rem; font-style: italic; }
+  .card-flip-hint { font-family: 'DM Mono', monospace; font-size: 0.55rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--border); position: absolute; bottom: 1.2rem; right: 1.5rem; }
+
+  .card-italian { font-size: 2rem; font-weight: 300; font-style: italic; color: var(--ink); line-height: 1.2; margin-bottom: 0.5rem; }
+  .card-english { font-size: 1.8rem; font-weight: 300; color: var(--ink); line-height: 1.3; }
+  .card-note { font-size: 0.85rem; color: var(--muted); font-style: italic; margin-top: 0.75rem; max-width: 340px; }
+
+  .conj-table { width: 100%; font-size: 0.9rem; border-collapse: collapse; margin-top: 0.3rem; }
+  .conj-table td { padding: 0.22rem 0.5rem; text-align: left; }
+  .conj-table td:first-child { color: var(--muted); font-family: 'DM Mono', monospace; font-size: 0.65rem; width: 38%; }
+  .conj-table td:last-child { font-style: italic; color: var(--ink); font-weight: 400; }
+
+  .card-nav { display: flex; align-items: center; justify-content: center; gap: 1.5rem; margin-top: 0.5rem; }
+  .nav-btn { font-family: 'DM Mono', monospace; font-size: 0.6rem; letter-spacing: 0.12em; text-transform: uppercase; padding: 0.5rem 1.2rem; border: 1px solid var(--border); background: transparent; color: var(--muted); cursor: pointer; border-radius: 2px; transition: all 0.15s; }
+  .nav-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .card-progress { font-family: 'DM Mono', monospace; font-size: 0.7rem; color: var(--muted); letter-spacing: 0.1em; }
+
+  .mark-btns { display: flex; gap: 0.75rem; justify-content: center; }
+  .btn-knew { background: transparent; border: 1px solid var(--gold); color: var(--gold); }
+  .btn-knew:hover { background: rgba(184,134,11,0.08); }
+  .btn-missed { background: transparent; border: 1px solid var(--muted); color: var(--muted); }
+  .btn-missed:hover { border-color: var(--accent); color: var(--accent); }
+
+  .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 1rem; }
+  .grid-card { border: 1px solid var(--border); border-radius: 3px; padding: 1.2rem; background: var(--card-bg); position: relative; transition: box-shadow 0.2s, transform 0.2s; }
+  .grid-card:hover { box-shadow: 0 4px 16px rgba(26,21,16,0.1); transform: translateY(-2px); }
+  .grid-cat { font-family: 'DM Mono', monospace; font-size: 0.55rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.5rem; }
+  .grid-it { font-size: 1.1rem; font-style: italic; font-weight: 400; margin-bottom: 0.2rem; }
+  .grid-en { font-size: 0.88rem; color: var(--muted); }
+  .grid-note { font-size: 0.72rem; color: var(--muted); font-style: italic; margin-top: 0.4rem; border-top: 1px solid var(--border); padding-top: 0.4rem; }
+  .grid-delete { position: absolute; top: 0.6rem; right: 0.6rem; font-size: 0.75rem; color: var(--border); background: none; border: none; cursor: pointer; padding: 0.2rem; line-height: 1; transition: color 0.15s; font-family: 'DM Mono', monospace; }
+  .grid-delete:hover { color: var(--accent); }
+  .known-badge { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); position: absolute; bottom: 0.7rem; right: 0.7rem; }
+
+  .empty-state { text-align: center; padding: 4rem 2rem; color: var(--muted); }
+  .empty-state .big { font-size: 3rem; margin-bottom: 1rem; opacity: 0.3; }
+  .empty-state p { font-size: 1.1rem; font-style: italic; }
+
+  @media (max-width: 768px) {
+    .main { grid-template-columns: 1fr; }
+    .sidebar { border-right: none; border-bottom: 1px solid var(--border); max-height: none; }
+    header { padding: 1.5rem; }
+    .study-area { padding: 1.5rem; }
+    .header-stats { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">flasch<em>carte</em></div>
+    <div class="subtitle">Italian Vocabulary & Conjugation</div>
+  </div>
+  <div class="header-stats">
+    <div class="stat">
+      <span class="stat-num" id="totalCount">0</span>
+      <span class="stat-label">Total Cards</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num" id="knownCount">0</span>
+      <span class="stat-label">Known</span>
+    </div>
+  </div>
+</header>
+
+<div class="main">
+  <aside class="sidebar">
+
+    <!-- AI VERB GENERATOR -->
+    <div class="verb-section">
+      <div class="verb-section-title">
+        <span class="ai-dot"></span> AI Verb Generator
+      </div>
+      <div class="add-form">
+        <div class="field-group">
+          <label>Italian Verb (infinitive)</label>
+          <input type="text" id="verbInput" placeholder="e.g. parlare, essere, andare…"
+            onkeydown="if(event.key==='Enter') generateVerb()" />
+        </div>
+        <div class="field-group">
+          <label>Tenses to generate</label>
+          <div class="tense-checkboxes">
+            <label class="tense-check"><input type="checkbox" value="present" checked><span>Present (Presente)</span></label>
+            <label class="tense-check"><input type="checkbox" value="past" checked><span>Past (Passato Prossimo)</span></label>
+            <label class="tense-check"><input type="checkbox" value="imperfect"><span>Imperfect (Imperfetto)</span></label>
+            <label class="tense-check"><input type="checkbox" value="future"><span>Future (Futuro)</span></label>
+            <label class="tense-check"><input type="checkbox" value="conditional"><span>Conditional (Condizionale)</span></label>
+            <label class="tense-check"><input type="checkbox" value="subjunctive"><span>Subjunctive (Congiuntivo)</span></label>
+          </div>
+        </div>
+        <button class="btn btn-ai" id="generateBtn" onclick="generateVerb()">
+          <span id="generateBtnText">✦ Generate Cards</span>
+        </button>
+        <div class="ai-status" id="aiStatus"></div>
+        <div id="previewList" class="preview-list" style="display:none;"></div>
+        <button class="btn btn-primary" id="addAllBtn" style="display:none;" onclick="addPreviewCards()">
+          + Add All to Deck
+        </button>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- MANUAL ADD -->
+    <div>
+      <div class="section-label">Add Manually</div>
+      <div class="add-form">
+        <div class="field-group">
+          <label>Italian</label>
+          <input type="text" id="inputItalian" placeholder="e.g. il libro, buongiorno…" />
+        </div>
+        <div class="field-group">
+          <label>English</label>
+          <input type="text" id="inputEnglish" placeholder="translation" />
+        </div>
+        <div class="field-group">
+          <label>Category</label>
+          <select id="inputCategory">
+            <option value="vocabulary">Vocabulary</option>
+            <option value="phrases">Phrases</option>
+            <option value="adjectives">Adjectives</option>
+            <option value="nouns">Nouns</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>Notes (optional)</label>
+          <textarea id="inputNote" placeholder="e.g. feminine noun, lesson 3…"></textarea>
+        </div>
+        <button class="btn btn-primary" onclick="addManualCard()">+ Add Card</button>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div>
+      <div class="section-label">Filter by Category</div>
+      <div class="filter-tabs" id="filterTabs"></div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div>
+      <div class="section-label">Session</div>
+      <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+        <button class="btn btn-ghost" onclick="shuffleCards()">Shuffle</button>
+        <button class="btn btn-ghost" onclick="resetKnown()">Reset Known</button>
+        <button class="btn btn-ghost" onclick="studyUnknown()">Study Unknown</button>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div>
+      <div class="section-label">Backup</div>
+      <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+        <button class="btn btn-ghost" onclick="exportCards()">⬇ Export</button>
+        <button class="btn btn-ghost" onclick="document.getElementById('importFile').click()">⬆ Import</button>
+      </div>
+      <div class="ai-status" id="importStatus" style="margin-top:0.5rem;"></div>
+      <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importCards(event)" />
+    </div>
+  </aside>
+
+  <main class="study-area">
+    <div class="study-controls">
+      <div class="mode-switcher">
+        <button class="mode-btn active" onclick="setMode('study', this)">Study</button>
+        <button class="mode-btn" onclick="setMode('grid', this)">Browse</button>
+      </div>
+      <div class="mode-switcher" id="directionSwitcher" style="margin-left:0;">
+        <button class="mode-btn active" id="dirBtn-it" onclick="setDirection('it', this)" title="Show Italian first">🇮🇹 → 🇬🇧</button>
+        <button class="mode-btn" id="dirBtn-en" onclick="setDirection('en', this)" title="Show English first">🇬🇧 → 🇮🇹</button>
+      </div>
+      <span id="filterLabel" style="font-family:'DM Mono',monospace;font-size:0.65rem;color:var(--muted);letter-spacing:0.1em;"></span>
+    </div>
+
+    <div id="studyMode" style="display:flex;flex-direction:column;gap:1.5rem;">
+      <div class="flashcard-container">
+        <div class="flashcard" id="flashcard" onclick="flipCard()">
+          <div class="card-face card-front">
+            <span class="card-category" id="cardCategory">—</span>
+            <span class="card-verb-root" id="cardVerbRoot"></span>
+            <div class="card-italian" id="cardItalian">Add your first card →</div>
+            <div class="card-flip-hint">click to flip</div>
+          </div>
+          <div class="card-face card-back">
+            <span class="card-category" id="cardCategoryBack">—</span>
+            <div id="cardBackContent" style="width:100%;display:flex;flex-direction:column;align-items:center;"></div>
+            <div class="card-flip-hint">click to flip</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-nav">
+        <button class="nav-btn" onclick="prevCard()">← Prev</button>
+        <span class="card-progress" id="cardProgress">— / —</span>
+        <button class="nav-btn" onclick="nextCard()">Next →</button>
+      </div>
+
+      <div class="mark-btns">
+        <button class="btn btn-knew" onclick="markKnown()">✓ Knew it</button>
+        <button class="btn btn-missed" onclick="markMissed()">✗ Still learning</button>
+      </div>
+    </div>
+
+    <div id="gridMode" style="display:none;">
+      <div class="cards-grid" id="cardsGrid"></div>
+    </div>
+  </main>
+</div>
+
+<script>
+let cards = JSON.parse(localStorage.getItem('italian_cards_v2') || '[]');
+let currentFilter = 'all';
+let currentMode = 'study';
+let studyDirection = 'it'; // 'it' = Italian front, 'en' = English front
+let filteredCards = [];
+let currentIndex = 0;
+let isFlipped = false;
+let previewCards = [];
+
+if (cards.length === 0) {
+  cards = [
+    { id: 1, italian: 'mangiare', english: 'to eat', category: 'verbs-infinitive', note: 'irregular in some tenses', known: false, verbRoot: '' },
+    { id: 2, italian: 'il libro', english: 'the book', category: 'nouns', note: 'masculine noun', known: false, verbRoot: '' },
+    { id: 3, italian: 'buongiorno', english: 'good morning', category: 'phrases', note: 'formal greeting', known: false, verbRoot: '' },
+  ];
+  save();
+}
+
+function save() {
+  localStorage.setItem('italian_cards_v2', JSON.stringify(cards));
+  updateStats(); buildFilterTabs(); refreshView();
+}
+
+function updateStats() {
+  document.getElementById('totalCount').textContent = cards.length;
+  document.getElementById('knownCount').textContent = cards.filter(c => c.known).length;
+}
+
+function getFiltered() {
+  if (currentFilter === 'unknown_only') return cards.filter(c => !c.known);
+  if (currentFilter === 'all') return [...cards];
+  return cards.filter(c => c.category === currentFilter);
+}
+
+function buildFilterTabs() {
+  const cats = [...new Set(cards.map(c => c.category))].sort();
+  const container = document.getElementById('filterTabs');
+  const allBtn = `<button class="filter-tab ${currentFilter==='all'?'active':''}" onclick="setFilter('all',this)">All</button>`;
+  const catBtns = cats.map(c => {
+    const label = c.replace('verbs-', '');
+    return `<button class="filter-tab ${currentFilter===c?'active':''}" onclick="setFilter('${c}',this)">${label}</button>`;
+  }).join('');
+  container.innerHTML = allBtn + catBtns;
+}
+
+function setFilter(cat, el) {
+  currentFilter = cat; currentIndex = 0; isFlipped = false;
+  document.getElementById('flashcard').classList.remove('flipped');
+  document.querySelectorAll('.filter-tab').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('filterLabel').textContent = cat === 'all' ? 'All categories' : cat.replace('verbs-','');
+  refreshView();
+}
+
+function setMode(mode, el) {
+  currentMode = mode;
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('studyMode').style.display = mode === 'study' ? 'flex' : 'none';
+  document.getElementById('gridMode').style.display = mode === 'grid' ? 'block' : 'none';
+  if (mode === 'study') renderCard(); else renderGrid();
+}
+
+function refreshView() {
+  filteredCards = getFiltered();
+  if (currentMode === 'study') renderCard(); else renderGrid();
+}
+
+function setDirection(dir, el) {
+  studyDirection = dir;
+  document.querySelectorAll('#directionSwitcher .mode-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  currentIndex = 0; isFlipped = false;
+  document.getElementById('flashcard').classList.remove('flipped');
+  renderCard();
+}
+
+function renderCard() {
+  filteredCards = getFiltered();
+  const backEl = document.getElementById('cardBackContent');
+  if (!filteredCards.length) {
+    document.getElementById('cardItalian').textContent = 'No cards here yet';
+    backEl.innerHTML = '';
+    document.getElementById('cardCategory').textContent = '—';
+    document.getElementById('cardCategoryBack').textContent = '—';
+    document.getElementById('cardVerbRoot').textContent = '';
+    document.getElementById('cardProgress').textContent = '0 / 0';
+    return;
+  }
+  if (currentIndex >= filteredCards.length) currentIndex = 0;
+  const c = filteredCards[currentIndex];
+  const catLabel = c.category.replace('verbs-','');
+
+  document.getElementById('cardCategory').textContent = catLabel;
+  document.getElementById('cardCategoryBack').textContent = catLabel;
+  document.getElementById('cardProgress').textContent = `${currentIndex + 1} / ${filteredCards.length}`;
+
+  const hasConjugations = c.conjugations && Object.keys(c.conjugations).length > 0;
+
+  if (studyDirection === 'it') {
+    // Front: Italian (or conjugation prompt)
+    document.getElementById('cardItalian').textContent = c.italian;
+    document.getElementById('cardVerbRoot').textContent = c.verbRoot || '';
+    // Back: English + optional conjugation table
+    if (hasConjugations) {
+      const rows = Object.entries(c.conjugations).map(([p, f]) => `<tr><td>${p}</td><td>${f}</td></tr>`).join('');
+      backEl.innerHTML = `
+        <div style="font-size:1rem;color:var(--muted);margin-bottom:0.5rem;font-style:italic;">${c.english}</div>
+        <table class="conj-table"><tbody>${rows}</tbody></table>
+        ${c.note ? `<div style="font-size:0.72rem;color:var(--muted);font-style:italic;margin-top:0.5rem;">${c.note}</div>` : ''}
+      `;
+    } else {
+      backEl.innerHTML = `
+        <div class="card-english">${c.english}</div>
+        ${c.note ? `<div class="card-note">${c.note}</div>` : ''}
+      `;
+    }
+  } else {
+    // EN → IT mode: Front shows English, back shows Italian (+ conjugations if verb)
+    if (hasConjugations) {
+      // For verb conjugation cards, front = "How do you conjugate [verb] in [tense]?"
+      document.getElementById('cardItalian').textContent = c.english;
+      document.getElementById('cardVerbRoot').textContent = '';
+      const rows = Object.entries(c.conjugations).map(([p, f]) => `<tr><td>${p}</td><td>${f}</td></tr>`).join('');
+      backEl.innerHTML = `
+        <div style="font-size:1rem;color:var(--muted);margin-bottom:0.5rem;font-style:italic;">${c.italian}</div>
+        <table class="conj-table"><tbody>${rows}</tbody></table>
+        ${c.note ? `<div style="font-size:0.72rem;color:var(--muted);font-style:italic;margin-top:0.5rem;">${c.note}</div>` : ''}
+      `;
+    } else {
+      document.getElementById('cardItalian').textContent = c.english;
+      document.getElementById('cardVerbRoot').textContent = '';
+      backEl.innerHTML = `
+        <div class="card-english" style="font-style:italic;">${c.italian}</div>
+        ${c.note ? `<div class="card-note">${c.note}</div>` : ''}
+      `;
+    }
+  }
+}
+
+function renderGrid() {
+  filteredCards = getFiltered();
+  const grid = document.getElementById('cardsGrid');
+  if (!filteredCards.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="big">📚</div><p>No cards in this category yet.</p></div>`;
+    return;
+  }
+  grid.innerHTML = filteredCards.map(c => {
+    const conjPrev = c.conjugations
+      ? Object.entries(c.conjugations).slice(0,2).map(([p,f])=>`<em>${p} ${f}</em>`).join(', ') + '…'
+      : '';
+    return `
+    <div class="grid-card">
+      <div class="grid-cat">${c.category.replace('verbs-','')}</div>
+      <div class="grid-it">${c.italian}</div>
+      <div class="grid-en">${c.english}</div>
+      ${conjPrev ? `<div class="grid-note">${conjPrev}</div>` : (c.note ? `<div class="grid-note">${c.note}</div>` : '')}
+      ${c.known ? '<div class="known-badge"></div>' : ''}
+      <button class="grid-delete" onclick="deleteCard(${c.id})">✕</button>
+    </div>`;
+  }).join('');
+}
+
+function flipCard() {
+  isFlipped = !isFlipped;
+  document.getElementById('flashcard').classList.toggle('flipped', isFlipped);
+}
+
+function nextCard() {
+  filteredCards = getFiltered();
+  if (!filteredCards.length) return;
+  currentIndex = (currentIndex + 1) % filteredCards.length;
+  isFlipped = false; document.getElementById('flashcard').classList.remove('flipped');
+  renderCard();
+}
+
+function prevCard() {
+  filteredCards = getFiltered();
+  if (!filteredCards.length) return;
+  currentIndex = (currentIndex - 1 + filteredCards.length) % filteredCards.length;
+  isFlipped = false; document.getElementById('flashcard').classList.remove('flipped');
+  renderCard();
+}
+
+function markKnown() {
+  filteredCards = getFiltered();
+  if (!filteredCards.length) return;
+  const o = cards.find(x => x.id === filteredCards[currentIndex].id);
+  if (o) o.known = true;
+  save(); nextCard();
+}
+
+function markMissed() {
+  filteredCards = getFiltered();
+  if (!filteredCards.length) return;
+  const o = cards.find(x => x.id === filteredCards[currentIndex].id);
+  if (o) o.known = false;
+  save(); nextCard();
+}
+
+function deleteCard(id) {
+  cards = cards.filter(c => c.id !== id);
+  if (currentIndex >= getFiltered().length) currentIndex = Math.max(0, currentIndex - 1);
+  save();
+}
+
+function addManualCard() {
+  const italian = document.getElementById('inputItalian').value.trim();
+  const english = document.getElementById('inputEnglish').value.trim();
+  const category = document.getElementById('inputCategory').value;
+  const note = document.getElementById('inputNote').value.trim();
+  if (!italian || !english) {
+    document.getElementById('inputItalian').style.borderColor = italian ? '' : 'var(--accent)';
+    document.getElementById('inputEnglish').style.borderColor = english ? '' : 'var(--accent)';
+    return;
+  }
+  document.getElementById('inputItalian').style.borderColor = '';
+  document.getElementById('inputEnglish').style.borderColor = '';
+  cards.push({ id: Date.now(), italian, english, category, note, known: false, verbRoot: '' });
+  document.getElementById('inputItalian').value = '';
+  document.getElementById('inputEnglish').value = '';
+  document.getElementById('inputNote').value = '';
+  save();
+  currentIndex = getFiltered().length - 1;
+  renderCard();
+}
+
+function shuffleCards() {
+  cards.sort(() => Math.random() - 0.5);
+  currentIndex = 0; isFlipped = false;
+  document.getElementById('flashcard').classList.remove('flipped');
+  save();
+}
+
+function resetKnown() { cards.forEach(c => c.known = false); save(); }
+
+function studyUnknown() {
+  currentFilter = 'unknown_only'; currentIndex = 0; isFlipped = false;
+  document.getElementById('flashcard').classList.remove('flipped');
+  document.getElementById('filterLabel').textContent = 'Still learning';
+  document.querySelectorAll('.filter-tab').forEach(b => b.classList.remove('active'));
+  refreshView();
+}
+
+// ─── AI VERB GENERATOR ────────────────────────────────────────────────────────
+async function generateVerb() {
+  const verb = document.getElementById('verbInput').value.trim();
+  if (!verb) { document.getElementById('verbInput').style.borderColor = 'var(--accent)'; return; }
+  document.getElementById('verbInput').style.borderColor = '';
+
+  const selectedTenses = [...document.querySelectorAll('.tense-check input:checked')].map(cb => cb.value);
+  if (!selectedTenses.length) { setStatus('error', 'Select at least one tense.'); return; }
+
+  const btn = document.getElementById('generateBtn');
+  btn.disabled = true;
+  document.getElementById('generateBtnText').innerHTML = '<span class="spinner"></span>Generating…';
+  setStatus('loading', 'Asking Claude for conjugations…');
+  document.getElementById('previewList').style.display = 'none';
+  document.getElementById('addAllBtn').style.display = 'none';
+  previewCards = [];
+
+  const tenseNames = {
+    present: 'Present (Presente)',
+    past: 'Past (Passato Prossimo)',
+    imperfect: 'Imperfect (Imperfetto)',
+    future: 'Future (Futuro Semplice)',
+    conditional: 'Conditional (Condizionale Presente)',
+    subjunctive: 'Subjunctive (Congiuntivo Presente)'
+  };
+
+  const tenseLabels = {
+    present: 'present', past: 'passato prossimo',
+    imperfect: 'imperfetto', future: 'futuro',
+    conditional: 'condizionale', subjunctive: 'congiuntivo'
+  };
+
+  const prompt = `You are an Italian language expert. For the Italian verb "${verb}", provide:
+1. The English translation of the infinitive (e.g. "to eat", "to be", "to go")
+2. Full conjugations for these tenses: ${selectedTenses.map(t => tenseNames[t]).join(', ')}
+
+Respond ONLY with valid JSON — no markdown fences, no extra text, just the JSON object:
+{
+  "infinitive": "${verb}",
+  "english": "to ...",
+  "tenses": {
+    ${selectedTenses.map(t => `"${t}": { "io": "...", "tu": "...", "lui/lei": "...", "noi": "...", "voi": "...", "loro": "..." }`).join(',\n    ')}
+  }
+}`;
+
+  try {
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 1000,
+        messages: [{ role: "user", content: prompt }]
+      })
+    });
+
+    const data = await response.json();
+    if (data.error) throw new Error(data.error.message);
+
+    let text = data.content.map(b => b.text || '').join('').trim();
+    text = text.replace(/^```json\s*/,'').replace(/^```\s*/,'').replace(/```$/,'').trim();
+    const result = JSON.parse(text);
+
+    previewCards = [];
+
+    // Infinitive card
+    previewCards.push({
+      id: Date.now() + Math.random(),
+      italian: result.infinitive,
+      english: result.english,
+      category: 'verbs-infinitive',
+      note: 'infinitive form',
+      known: false, verbRoot: '', conjugations: null
+    });
+
+    // One card per tense showing full conjugation table on the back
+    for (const [tense, conjs] of Object.entries(result.tenses)) {
+      previewCards.push({
+        id: Date.now() + Math.random(),
+        italian: `${result.infinitive} — ${tenseLabels[tense] || tense}`,
+        english: `${result.english} (${tenseLabels[tense] || tense})`,
+        category: `verbs-${tense}`,
+        note: '',
+        known: false,
+        verbRoot: result.infinitive,
+        conjugations: conjs
+      });
+    }
+
+    renderPreview(result);
+    setStatus('success', `✓ ${previewCards.length} cards for "${result.infinitive}" (${result.english})`);
+
+  } catch (err) {
+    setStatus('error', `Error: ${err.message || 'Could not generate. Try again.'}`);
+    console.error(err);
+  } finally {
+    btn.disabled = false;
+    document.getElementById('generateBtnText').textContent = '✦ Generate Cards';
+  }
+}
+
+function setStatus(type, msg) {
+  const el = document.getElementById('aiStatus');
+  el.className = 'ai-status ' + type;
+  el.innerHTML = type === 'loading' ? `<span class="spinner"></span>${msg}` : msg;
+}
+
+function renderPreview() {
+  if (!previewCards.length) return;
+  const list = document.getElementById('previewList');
+  list.style.display = 'flex';
+  document.getElementById('addAllBtn').style.display = 'block';
+  list.innerHTML = previewCards.map((c, i) => `
+    <div class="preview-item">
+      <div>
+        <div class="preview-cat">${c.category.replace('verbs-','')}</div>
+        <div class="preview-it">${c.italian}</div>
+        <div class="preview-en">${c.english}</div>
+      </div>
+      <button class="preview-remove" onclick="removePreview(${i})">✕</button>
+    </div>
+  `).join('');
+}
+
+function removePreview(i) {
+  previewCards.splice(i, 1);
+  if (!previewCards.length) {
+    document.getElementById('previewList').style.display = 'none';
+    document.getElementById('addAllBtn').style.display = 'none';
+  } else renderPreview();
+}
+
+function addPreviewCards() {
+  previewCards.forEach(c => { c.id = Date.now() + Math.random(); cards.push(c); });
+  const count = previewCards.length;
+  previewCards = [];
+  document.getElementById('previewList').style.display = 'none';
+  document.getElementById('addAllBtn').style.display = 'none';
+  document.getElementById('verbInput').value = '';
+  setStatus('success', `✓ Added ${count} cards to your deck!`);
+  save();
+  currentIndex = getFiltered().length - 1;
+  renderCard();
+}
+
+function exportCards() {
+  const data = JSON.stringify(cards, null, 2);
+  const blob = new Blob([data], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const date = new Date().toISOString().slice(0, 10);
+  a.href = url;
+  a.download = `flashcarte-backup-${date}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importCards(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const imported = JSON.parse(e.target.result);
+      if (!Array.isArray(imported)) throw new Error('Invalid format');
+      const merged = [...cards];
+      let added = 0;
+      for (const card of imported) {
+        if (!merged.find(c => c.italian === card.italian && c.category === card.category)) {
+          merged.push({ ...card, id: Date.now() + Math.random() });
+          added++;
+        }
+      }
+      cards = merged;
+      save();
+      const statusEl = document.getElementById('importStatus');
+      statusEl.className = 'ai-status success';
+      statusEl.style.display = 'block';
+      statusEl.textContent = `✓ Imported ${added} new card${added !== 1 ? 's' : ''} (${imported.length - added} already existed)`;
+      setTimeout(() => { statusEl.style.display = 'none'; }, 4000);
+    } catch {
+      const statusEl = document.getElementById('importStatus');
+      statusEl.className = 'ai-status error';
+      statusEl.style.display = 'block';
+      statusEl.textContent = 'Error: Could not read backup file.';
+      setTimeout(() => { statusEl.style.display = 'none'; }, 4000);
+    }
+    event.target.value = '';
+  };
+  reader.readAsText(file);
+}
+
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+  if (e.key === 'ArrowRight') nextCard();
+  if (e.key === 'ArrowLeft') prevCard();
+  if (e.key === ' ') { e.preventDefault(); flipCard(); }
+  if (e.key === 'k') markKnown();
+  if (e.key === 'm') markMissed();
+});
+
+buildFilterTabs(); updateStats(); renderCard();
+document.getElementById('filterLabel').textContent = 'All categories';
+</script>
+</body>
+</html>
